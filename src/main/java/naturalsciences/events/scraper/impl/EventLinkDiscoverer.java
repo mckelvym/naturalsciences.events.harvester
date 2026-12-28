@@ -1,14 +1,17 @@
 package naturalsciences.events.scraper.impl;
 
-import static naturalsciences.events.parser.impl.CssSelectors.EVENT_LINK_TITLE;
+import static naturalsciences.events.parser.impl.CssSelectors.EVENT_LISTING_CARD;
+import static naturalsciences.events.parser.impl.CssSelectors.EVENT_LISTING_LINK;
+import static naturalsciences.events.parser.impl.CssSelectors.EVENT_LISTING_TITLE;
 import static naturalsciences.events.parser.impl.HtmlConstants.ABS_HREF_ATTR;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Pattern;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
-import org.jsoup.select.Elements;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,18 +35,30 @@ public final class EventLinkDiscoverer {
     public List<String> discoverEventLinks(final Document doc) {
         final List<String> links = new ArrayList<>();
 
-        final Elements eventTitles =
-            doc.select(EVENT_LINK_TITLE);
-
-        for (final Element link : eventTitles) {
-            final String href = link.attr(ABS_HREF_ATTR);
-            if (isValidEventUrl(href)) {
+        for (final Element card : doc.select(EVENT_LISTING_CARD)) {
+            if (!isScienceCafe(card)) {
+                continue;
+            }
+            final Element link = card.selectFirst(EVENT_LISTING_LINK);
+            final String href = link == null ? "" : link.attr(ABS_HREF_ATTR);
+            if (isValidEventUrl(href) && !links.contains(href)) {
                 links.add(href);
             }
         }
 
         LOG.info("Discovered {} event link(s)", links.size());
         return links;
+    }
+
+    private boolean isScienceCafe(final Element card) {
+        final Element title = card.selectFirst(EVENT_LISTING_TITLE);
+        if (title == null) {
+            return false;
+        }
+        // The site writes both "Cafe" and "Café"
+        final String plain = Normalizer.normalize(title.text(), Normalizer.Form.NFD)
+            .replaceAll("\\p{M}", "");
+        return plain.toLowerCase(Locale.ROOT).contains("science cafe");
     }
 
     private boolean isValidEventUrl(final String url) {

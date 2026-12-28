@@ -14,6 +14,7 @@ public final class DateParser {
 
     private static final DateTimeFormatter[] FORMATTERS = {
         DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH),
+        DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy", Locale.ENGLISH),
         DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.ENGLISH),
         DateTimeFormatter.ofPattern("MMMM dd, yyyy", Locale.ENGLISH),
         DateTimeFormatter.ofPattern("MMM dd, yyyy", Locale.ENGLISH),

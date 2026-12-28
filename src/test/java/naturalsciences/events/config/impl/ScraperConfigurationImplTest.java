@@ -20,14 +20,14 @@ class ScraperConfigurationImplTest {
     @Test
     void testGetBaseUrl() {
         assertThat(config.getBaseUrl())
-                .contains("https://naturalsciences.org/calendar/events/")
-                .contains("science%20cafe");
+                .startsWith("https://www.naturalsciences.org/events?")
+                .contains("field_event_types_target_id%5B4%5D=4");
     }
 
     @Test
     void testGetPageLoadSelector() {
         assertThat(config.getPageLoadSelector())
-                .isEqualTo("div.tribe-events-loop");
+                .isEqualTo("form#views-exposed-form-events-block-1");
     }
 
     @Test
@@ -52,10 +52,10 @@ class ScraperConfigurationImplTest {
     @Test
     void testGetUrlForPage() {
         assertThat(config.getUrlForPage(1))
-                .doesNotContain("tribe_paged");
+                .doesNotContain("&page=");
         assertThat(config.getUrlForPage(2))
-                .contains("tribe_paged=2");
+                .endsWith("&page=1");
         assertThat(config.getUrlForPage(5))
-                .contains("tribe_paged=5");
+                .endsWith("&page=4");
     }
 }

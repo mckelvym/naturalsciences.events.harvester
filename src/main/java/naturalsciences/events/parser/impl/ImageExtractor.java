@@ -1,5 +1,6 @@
 package naturalsciences.events.parser.impl;
 
+import static naturalsciences.events.parser.impl.CssSelectors.IMAGE_CAROUSEL;
 import static naturalsciences.events.parser.impl.CssSelectors.IMAGE_CLASS_EVENT;
 import static naturalsciences.events.parser.impl.CssSelectors.IMAGE_SRC;
 import static naturalsciences.events.parser.impl.CssSelectors.META_IMAGE;
@@ -56,7 +57,7 @@ public final class ImageExtractor {
     }
 
     private String tryFeaturedImage(final Element eventCard) {
-        final Element img = eventCard.selectFirst(IMAGE_CLASS_EVENT);
+        final Element img = eventCard.selectFirst(IMAGE_CAROUSEL + ", " + IMAGE_CLASS_EVENT);
         if (img != null) {
             final String src = img.attr(ABS_SRC);
             if (isValidImageUrl(src)) {

@@ -2,6 +2,7 @@ package naturalsciences.events.parser.impl;
 
 import static naturalsciences.events.parser.impl.CssSelectors.EVENT_CARD_ARTICLE;
 import static naturalsciences.events.parser.impl.CssSelectors.EVENT_CARD_DIV_ID;
+import static naturalsciences.events.parser.impl.CssSelectors.EVENT_CARD_MAIN;
 import static naturalsciences.events.parser.impl.CssSelectors.EVENT_CARD_TRIBE_SINGLE;
 
 import org.jsoup.nodes.Document;
@@ -24,7 +25,11 @@ public final class EventCardFinder {
      * @return event card Element or the document body if not found
      */
     public Element findEventCard(final Document doc) {
-        Element candidate = doc.selectFirst(EVENT_CARD_TRIBE_SINGLE);
+        Element candidate = doc.selectFirst(EVENT_CARD_MAIN);
+
+        if (candidate == null) {
+            candidate = doc.selectFirst(EVENT_CARD_TRIBE_SINGLE);
+        }
 
         if (candidate == null) {
             candidate = doc.selectFirst(EVENT_CARD_ARTICLE);

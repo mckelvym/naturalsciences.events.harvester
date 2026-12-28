@@ -111,7 +111,7 @@ public final class EventsHarvesterApplication {
             );
 
         } catch (final Exception e) {
-            LOG.error("Application failed", e);
+            LOG.error("Harvesting FAILED", e);
             throw new RuntimeException("Event harvesting failed", e);
         }
     }
