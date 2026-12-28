@@ -76,6 +76,7 @@ public record PageLoader(WebDriver driver, Duration timeout) {
             By.cssSelector(selectorToUse)));
 
         final String pageSource = driver.getPageSource();
-        return Jsoup.parse(requireNonNull(pageSource));
+        // The base URI lets relative links and images resolve
+        return Jsoup.parse(requireNonNull(pageSource), url);
     }
 }

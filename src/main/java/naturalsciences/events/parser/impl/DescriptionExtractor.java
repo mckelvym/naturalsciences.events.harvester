@@ -1,6 +1,7 @@
 package naturalsciences.events.parser.impl;
 
 import static java.util.Objects.requireNonNull;
+import static naturalsciences.events.parser.impl.CssSelectors.DESC_CLASS_CAROUSEL;
 import static naturalsciences.events.parser.impl.CssSelectors.DESC_CLASS_CONTENT;
 import static naturalsciences.events.parser.impl.CssSelectors.DESC_CLASS_ENTRY;
 import static naturalsciences.events.parser.impl.CssSelectors.DESC_CLASS_SINGLE_EVENT;
@@ -31,7 +32,12 @@ public final class DescriptionExtractor {
      */
     public String extract(final Element element) {
         requireNonNull(element, "element must not be null");
-        String description = tryClassSelector(element, DESC_CLASS_SINGLE_EVENT);
+        String description = tryClassSelector(element, DESC_CLASS_CAROUSEL);
+        if (description != null) {
+            return description;
+        }
+
+        description = tryClassSelector(element, DESC_CLASS_SINGLE_EVENT);
         if (description != null) {
             return description;
         }

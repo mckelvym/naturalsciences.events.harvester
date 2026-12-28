@@ -13,6 +13,12 @@ public final class CssSelectors {
     public static final String EVENT_CARD_ARTICLE = "article.tribe_events";
     public static final String EVENT_CARD_DIV_ID = "div[id*=tribe-events]";
 
+    // Event detail page
+    public static final String EVENT_CARD_MAIN = "main#main-content";
+    public static final String DATE_INFO_ITEM = ".info-content-item span";
+    public static final String DESC_CLASS_CAROUSEL = "carousel-component--v6__text";
+    public static final String IMAGE_CAROUSEL = ".carousel-component--v6__slider img[src]";
+
     // Title selectors
     public static final String TITLE_CLASS_SINGLE_EVENT = "tribe-events-single-event-title";
     public static final String TITLE_CLASS_ENTRY = "entry-title";
@@ -37,17 +43,20 @@ public final class CssSelectors {
     public static final String META_IMAGE = "meta[property=og:image]";
 
     // Pagination selectors (scraper package)
-    public static final String PAGINATION_NAV_LINKS = "ul.tribe-events-sub-nav a[href]";
+    public static final String PAGINATION_NEXT_LINK = ".js-pager__items a[href*=page=]";
 
     // Event link discovery selectors (scraper package)
-    public static final String EVENT_LINK_TITLE = "h2.tribe-events-list-event-title a.url";
+    public static final String EVENT_LISTING_CARD =
+            ".cards-component__list .cards-component__card";
+    public static final String EVENT_LISTING_TITLE = "h3";
+    public static final String EVENT_LISTING_LINK = "a[href*=/calendar/event/]";
 
     // Page loading selectors
-    public static final String PAGE_LOAD_SELECTOR = "div.tribe-events-loop";
+    public static final String PAGE_LOAD_SELECTOR = "form#views-exposed-form-events-block-1";
 
     /** Selector for event detail page content. */
     public static final String EVENT_DETAIL_PAGE_SELECTOR =
-            "div.tribe-events-single, article.tribe_events, main#tribe-events-pg-template";
+            "h1.hero-title";
 
     private CssSelectors() {
         // Utility class - prevent instantiation

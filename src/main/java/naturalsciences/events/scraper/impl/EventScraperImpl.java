@@ -11,6 +11,7 @@ import naturalsciences.events.config.ScraperConfiguration;
 import naturalsciences.events.domain.EventItem;
 import naturalsciences.events.parser.EventParser;
 import naturalsciences.events.scraper.EventScraper;
+import naturalsciences.events.scraper.ScrapeException;
 import naturalsciences.events.webdriver.PageLoader;
 import org.jsoup.nodes.Document;
 import org.slf4j.Logger;
@@ -25,6 +26,7 @@ public record EventScraperImpl(ScraperConfiguration config, PageLoader pageLoade
                                EventLinkDiscoverer linkDiscoverer) implements EventScraper {
 
     private static final Logger LOG = LoggerFactory.getLogger(EventScraperImpl.class);
+    private static final int MAX_PAGES = 10;
 
     public EventScraperImpl {
         requireNonNull(config, "config must not be null");
@@ -40,21 +42,18 @@ public record EventScraperImpl(ScraperConfiguration config, PageLoader pageLoade
      * @return List of discovered event URLs
      */
     private List<String> discoverEventUrls() {
-        final Document firstPage = pageLoader.loadPage(config.getUrlForPage(1),
-            config.getPageLoadSelector());
-        final int totalPages = paginationParser.getTotalPages(firstPage);
-
         final List<String> allEventUrls = new ArrayList<>();
 
-        for (int page = 1; page <= totalPages; page++) {
-            LOG.info("Discovering links on page {}/{}", page, totalPages);
+        // The listing only links to the next page, so follow it until there is none
+        boolean hasNextPage = true;
+        for (int page = 1; hasNextPage && page <= MAX_PAGES; page++) {
+            LOG.info("Discovering links on page {}", page);
 
-            final Document pageDoc = (page
-                == 1) ? firstPage : pageLoader.loadPage(config.getUrlForPage(page),
+            final Document pageDoc = pageLoader.loadPage(config.getUrlForPage(page),
                 config.getPageLoadSelector());
 
-            final List<String> eventLinks = linkDiscoverer.discoverEventLinks(pageDoc);
-            allEventUrls.addAll(eventLinks);
+            allEventUrls.addAll(linkDiscoverer.discoverEventLinks(pageDoc));
+            hasNextPage = paginationParser.hasNextPage(pageDoc);
         }
 
         return allEventUrls;
@@ -123,6 +122,9 @@ public record EventScraperImpl(ScraperConfiguration config, PageLoader pageLoade
             // PHASE 1: Discover event URLs
             final List<String> allEventLinks = discoverEventUrls();
             LOG.info("Phase 1 complete: Discovered {} event links", allEventLinks.size());
+            if (allEventLinks.isEmpty()) {
+                LOG.warn("No event links discovered; check the page and its selectors");
+            }
 
             // PHASE 2: Filter to new URLs only
             final List<String> newEventLinks = filterNewUrls(allEventLinks, existingGuids);
@@ -130,12 +132,15 @@ public record EventScraperImpl(ScraperConfiguration config, PageLoader pageLoade
 
             // PHASE 3: Parse each event
             final List<EventItem> events = parseEvents(newEventLinks);
+            if (events.isEmpty() && !newEventLinks.isEmpty()) {
+                throw new IllegalStateException(
+                    "None of the " + newEventLinks.size() + " new events could be parsed");
+            }
             LOG.info("Phase 3 complete: Parsed {} events", events.size());
 
             return events;
         } catch (final Exception e) {
-            LOG.error("Unable to parse events", e);
-            return List.of();
+            throw new ScrapeException("Unable to parse events", e);
         }
     }
 }

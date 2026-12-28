@@ -1,6 +1,7 @@
 package naturalsciences.events.parser.impl;
 
 import static naturalsciences.events.parser.impl.CssSelectors.DATE_ABBR;
+import static naturalsciences.events.parser.impl.CssSelectors.DATE_INFO_ITEM;
 import static naturalsciences.events.parser.impl.CssSelectors.DATE_SPAN_START;
 import static naturalsciences.events.parser.impl.CssSelectors.DATE_TIME_DATETIME;
 import static naturalsciences.events.parser.impl.CssSelectors.TIME_DIV_START;
@@ -45,6 +46,13 @@ public final class DateExtractor {
             eventElement.selectFirst(DATE_SPAN_START);
         if (dateElement != null) {
             return dateElement.text().trim();
+        }
+
+        // The info block also holds the time and venue, so take the span that is a date
+        for (final Element span : eventElement.select(DATE_INFO_ITEM)) {
+            if (span.text().matches("\\w+day, \\w+ \\d{1,2}, \\d{4}")) {
+                return span.text();
+            }
         }
 
         dateElement = eventElement.selectFirst(DATE_TIME_DATETIME);

@@ -12,11 +12,12 @@ import naturalsciences.events.config.ScraperConfiguration;
 public class ScraperConfigurationImpl implements ScraperConfiguration {
 
     private static final String BASE_URL =
-            "https://naturalsciences.org/calendar/events/"
-                    + "?tribe_event_display=list&tribe-bar-search=science%20cafe";
+            "https://www.naturalsciences.org/events"
+                    // The site has no keyword filter; Science Cafés are "Discussions" events
+                    + "?field_event_types_target_id%5B4%5D=4";
     private static final String FEED_DESCRIPTION =
             "Science Café events from the North Carolina Museum of Natural Sciences";
-    private static final String FEED_LINK = "https://naturalsciences.org/calendar/events/";
+    private static final String FEED_LINK = "https://www.naturalsciences.org/events";
     private static final String FEED_TITLE = "Natural Sciences Museum Science Café Events";
     private static final Duration PAGE_LOAD_TIMEOUT = Duration.ofSeconds(10);
     private static final int RETENTION_DAYS = 7;
@@ -65,7 +66,7 @@ public class ScraperConfigurationImpl implements ScraperConfiguration {
         if (pageNumber <= 1) {
             return BASE_URL;
         }
-        return BASE_URL + "&tribe_paged=" + pageNumber;
+        return BASE_URL + "&page=" + (pageNumber - 1);
     }
 
     @Override

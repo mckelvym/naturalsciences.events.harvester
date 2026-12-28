@@ -48,7 +48,7 @@ The application follows a three-phase workflow:
 2. Scrape Events - Uses Selenium to load event listing pages, handles pagination automatically, discovers event URLs, and parses each event page for title, date, description, and image information
 3. Generate RSS Feed - Creates a new RSS 2.0 XML document with new events, imports existing events from the old feed, filters out events older than 7 days, and writes the result to the output file
 
-The scraper handles multi-page event discovery using The Events Calendar plugin pagination.
+The museum site has no keyword search on its events page, so the scraper lists "Discussions" events and keeps those with "Science Cafe" in the title. It follows the "Load More" link to further pages.
 
 ## Architecture
 
@@ -65,8 +65,8 @@ The application uses a modular SOLID design with clear separation of concerns:
 
 Event retention period: 7 days
 Page load timeout: 10 seconds
-Target URL: https://naturalsciences.org/calendar/events/ (filtered for Science Café events)
-Event URL pattern: ^https://naturalsciences\.org/calendar/event/[^/]+/?.*$
+Target URL: https://www.naturalsciences.org/events (filtered for Science Café events)
+Event URL pattern: ^https://(www\.)?naturalsciences\.org/calendar/event/[^/]+/?.*$
 
 ## Output
 
